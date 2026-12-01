@@ -852,6 +852,9 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
 .codes li{margin:6px 0; padding-left:14px; border-left:6px solid #ccc}
 .codes li.c1{border-color:#8c1226; background:none}.codes li.c2{border-color:#c77700; background:none}.codes li.c3{border-color:#27558f; background:none}.codes li.c4{border-color:#3c7a4a; background:none}
 .codes li b:first-child{font-family:"Consolas","Courier New",monospace}
+/* keep the logo clear of the floating mascot at the top left on screens narrower than the page frame */
+@media (max-width:1750px){.banner .tq-logo{margin-left:86px}}
+@media (max-width:800px){.banner .tq-logo{margin-left:64px}}
 
 .lessons{list-style:none; padding:0; margin:20px 0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(18em,1fr))}
 .lessons li{border:1px solid var(--edge); border-radius:10px; padding:16px 18px; background:var(--card-a); box-shadow:0 1px 0 #e6d9c4}
