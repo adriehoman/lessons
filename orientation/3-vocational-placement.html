@@ -59,7 +59,11 @@ ol.points{margin:12px 0 18px; padding-left:0; list-style:none; counter-reset:pt}
 ol.points li{position:relative; padding:10px 14px 10px 3.2em; margin:6px 0; background:#fffaf1; border-radius:8px; counter-increment:pt}
 ol.points li::before{content:counter(pt); position:absolute; left:.9em; top:.55em; width:1.7em; height:1.7em; border-radius:50%; background:#fff; border:2px solid var(--action); color:var(--action); font-weight:700; font-size:.85em; display:flex; align-items:center; justify-content:center}
 .ref{display:none; float:right; margin-left:10px; font-size:.65em; color:var(--teach); background:var(--teach-bg); border:1px solid #ddd6fe; border-radius:4px; padding:0 6px}
-body.teacher .ref{display:inline-block}
+body.teacher .ref,body.refs-on .ref{display:inline-block}
+body.refs-on .ref{font-weight:400; position:relative; z-index:36}
+body.refs-on .mascot,body.refs-on.presenting .mascot:not(:has(.gerry-bubble:not([hidden]))){z-index:35}
+body.refs-on .watch-out > .ref + b{margin-right:6px}
+.ref-line{text-align:right; overflow:hidden; margin:10px 0 2px}
 
 figure.visual{margin:18px 0 22px; text-align:center}
 figure.visual svg,figure.visual img{max-width:100%; height:auto; max-height:70vh}
@@ -861,7 +865,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
 @media (max-width:800px){.banner .tq-logo{margin-left:64px}}
 </style>
 </head>
-<body data-np="7" data-wk="">
+<body class="refs-on" data-np="7" data-wk="">
 <main>
 <header class="banner first" id="top">
   <div class="banner-inner">
@@ -954,7 +958,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   
   
   
-  <div class="watch-out"><b>Watch out</b> <b>Organise childcare NOW.</b> A morning shift can start at <b>6:00 am</b>. An afternoon shift can end at <b>10:30 pm</b>.</div>
+  <div class="watch-out"><span class="ref" title="Reference">NP7 S2 Watch out</span><b>Watch out</b> <b>Organise childcare NOW.</b> A morning shift can start at <b>6:00 am</b>. An afternoon shift can end at <b>10:30 pm</b>.</div>
   
   
   
@@ -975,7 +979,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   
   <p><b>Where do they go?</b> Upload every document to the <b>Vocational Placement tile</b> in <a href="https://connect.tafeqld.edu.au/d2l/home" target="_blank" rel="noopener">Connect</a>.</p>
   
-  <div class="stack" aria-label="Documents you must have cards" data-playall="1"><article class="card" id="s3c1" data-ref="NP7 S3 C1">
+  <div class="stack" aria-label="Documents you must have cards" data-playall="1"><article class="card" id="s3c1" data-ref="NP7 S3 C1"><span class="ref" title="Reference">NP7 S3 C1</span>
       <h3>National Police Certificate</h3>
       
       
@@ -983,7 +987,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>A check of your <b>criminal history</b>.</li><li><a href="https://www.afp.gov.au/what-we-do/national-police-checks" target="_blank" rel="noopener">Apply online with the Australian Federal Police</a>. There is a <b>fee</b>.</li><li>It can take <b>weeks</b>. Start <b>now</b>.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c1.mp3" aria-label="Listen: National Police Certificate"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c2" data-ref="NP7 S3 C2">
+    </article><article class="card" id="s3c2" data-ref="NP7 S3 C2"><span class="ref" title="Reference">NP7 S3 C2</span>
       <h3>Blue Card</h3>
       
       
@@ -991,7 +995,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>The Queensland check for working with <b>children</b>.</li><li><a href="https://www.qld.gov.au/law/laws-regulated-industries-and-accountability/queensland-laws-and-regulations/regulated-industries-and-licensing/blue-card/applications/apply" target="_blank" rel="noopener">Apply through the Queensland Government</a>.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c2.mp3" aria-label="Listen: Blue Card"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c3" data-ref="NP7 S3 C3">
+    </article><article class="card" id="s3c3" data-ref="NP7 S3 C3"><span class="ref" title="Reference">NP7 S3 C3</span>
       <h3>NDIS Worker Screening</h3>
       
       
@@ -999,7 +1003,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>The check for working with <b>people with disability</b>.</li><li>People call it the <b>yellow card</b>. <a href="https://portal.workerscreening.communities.qld.gov.au/register" target="_blank" rel="noopener">Register and apply here</a>.</li><li><b>Mandatory</b> for all students.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c3.mp3" aria-label="Listen: NDIS Worker Screening"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c4" data-ref="NP7 S3 C4">
+    </article><article class="card" id="s3c4" data-ref="NP7 S3 C4"><span class="ref" title="Reference">NP7 S3 C4</span>
       <h3>NDIS Worker Orientation Module</h3>
       
       
@@ -1007,7 +1011,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>A <b>free online</b> training from the NDIS Quality and Safeguards Commission: <a href="https://training.ndiscommission.gov.au/" target="_blank" rel="noopener">start the module</a>.</li><li><b>Save the certificate</b> and upload it.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c4.mp3" aria-label="Listen: NDIS Worker Orientation Module"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c5" data-ref="NP7 S3 C5">
+    </article><article class="card" id="s3c5" data-ref="NP7 S3 C5"><span class="ref" title="Reference">NP7 S3 C5</span>
       <h3>First Aid and CPR</h3>
       
       
@@ -1015,7 +1019,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li><b>Good news: you do not organise this yourself.</b></li><li><b>HLTAID011 Provide First Aid</b> is part of your course in 2027.</li><li>Your First Aid class is on <b>Wednesday 5 May 2027</b>. Another TAFE team teaches it.</li><li>You <b>must attend</b> that day. It is before placement starts.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c5.mp3" aria-label="Listen: First Aid and CPR"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c6" data-ref="NP7 S3 C6">
+    </article><article class="card" id="s3c6" data-ref="NP7 S3 C6"><span class="ref" title="Reference">NP7 S3 C6</span>
       <h3>Vaccination evidence</h3>
       
       
@@ -1023,7 +1027,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>Proof of your <b>vaccinations</b>.</li><li>See the next section.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o3-s3-c6.mp3" aria-label="Listen: Vaccination evidence"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s3c7" data-ref="NP7 S3 C7">
+    </article><article class="card" id="s3c7" data-ref="NP7 S3 C7"><span class="ref" title="Reference">NP7 S3 C7</span>
       <h3>Employment Confirmation form</h3>
       
       
@@ -1090,7 +1094,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   
   
   
-  <div class="watch-out"><b>Watch out</b> Book your <b>doctor (GP)</b> this week. Some vaccinations need <b>more than one injection</b>, weeks apart.</div>
+  <div class="watch-out"><span class="ref" title="Reference">NP7 S4 Watch out</span><b>Watch out</b> Book your <b>doctor (GP)</b> this week. Some vaccinations need <b>more than one injection</b>, weeks apart.</div>
   
   
   
@@ -1321,7 +1325,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   <div class="body"></div>
   <div class="foot"><button type="button" class="big-back">Back</button><button type="button" class="next big-next">Next card</button></div>
 </div>
-<script>var GLOSS = {"vocational-placement":["Vocational placement","Unpaid work in a real care service, with a supervisor, so you can practise your skills. Also called VPC."],"vpc":["VPC","Short for vocational placement."],"shift":["Shift","The hours you work in one day, for example a morning shift or an afternoon shift."],"vaccination":["Vaccination","An injection that protects you and the people you care for from a disease."],"pathology-report":["Pathology report","A blood test result. It can show that your body is already protected from a disease (immunity)."],"immunity":["Immunity","Your body is protected from a disease, from a vaccination or because you had the disease before."],"ppe":["PPE","Personal protective equipment, for example gloves, an apron and a mask."]}; var TEACHER = {"salt":"MBf5nxMgn9ThiPqIcR7erw==","iv":"nxC+TfDxynNts/8K","ct":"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"}; var ANNOUNCE = {"first":{"mascot":"kate","voice":"Natasha","pitch":1.05,"none":"Nobody got every activity right first time. That is fine. Read the notes and try once more.","some":"Right on course! {who} got every activity right first time. Well done!"},"second":{"mascot":"lenny","voice":"William","pitch":1.1,"none":"No winners yet? Good. I am not the only one who is behind.","some":"Oh no. {who} got all {n} right first time. They are so organised. I need to catch up."}}; var MASCOT_LINES = {"kate":{"lines":["Start your documents this week. Some checks take many weeks to come back.","Upload each document as soon as you have it. Tick it off. Feel good."],"prefix":"kate-l3-"},"lenny":{"lines":["The police check takes weeks? Nobody told me. Well, they did. I was not listening.","My vaccination record is somewhere. Maybe at my mum's house. Maybe in 2009."],"prefix":"lenny-l3-"}};</script>
+<script>var GLOSS = {"vocational-placement":["Vocational placement","Unpaid work in a real care service, with a supervisor, so you can practise your skills. Also called VPC."],"vpc":["VPC","Short for vocational placement."],"shift":["Shift","The hours you work in one day, for example a morning shift or an afternoon shift."],"vaccination":["Vaccination","An injection that protects you and the people you care for from a disease."],"pathology-report":["Pathology report","A blood test result. It can show that your body is already protected from a disease (immunity)."],"immunity":["Immunity","Your body is protected from a disease, from a vaccination or because you had the disease before."],"ppe":["PPE","Personal protective equipment, for example gloves, an apron and a mask."]}; var TEACHER = {"salt":"dLTYQfSPUXXWXjYFtnoY7g==","iv":"SZ5qLd1kZY72x9s8","ct":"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"}; var ANNOUNCE = {"first":{"mascot":"kate","voice":"Natasha","pitch":1.05,"none":"Nobody got every activity right first time. That is fine. Read the notes and try once more.","some":"Right on course! {who} got every activity right first time. Well done!"},"second":{"mascot":"lenny","voice":"William","pitch":1.1,"none":"No winners yet? Good. I am not the only one who is behind.","some":"Oh no. {who} got all {n} right first time. They are so organised. I need to catch up."}}; var MASCOT_LINES = {"kate":{"lines":["Start your documents this week. Some checks take many weeks to come back.","Upload each document as soon as you have it. Tick it off. Feel good."],"prefix":"kate-l3-"},"lenny":{"lines":["The police check takes weeks? Nobody told me. Well, they did. I was not listening.","My vaccination record is somewhere. Maybe at my mum's house. Maybe in 2009."],"prefix":"lenny-l3-"}};</script>
 <script>(function(){
   var ANGLES = [-8, -5.5, -9, -4.5, -7, -6, -8.5, -4, -6.5];
   var big = document.querySelector('.big'), bigBody = big.querySelector('.body'),

@@ -59,7 +59,11 @@ ol.points{margin:12px 0 18px; padding-left:0; list-style:none; counter-reset:pt}
 ol.points li{position:relative; padding:10px 14px 10px 3.2em; margin:6px 0; background:#fffaf1; border-radius:8px; counter-increment:pt}
 ol.points li::before{content:counter(pt); position:absolute; left:.9em; top:.55em; width:1.7em; height:1.7em; border-radius:50%; background:#fff; border:2px solid var(--action); color:var(--action); font-weight:700; font-size:.85em; display:flex; align-items:center; justify-content:center}
 .ref{display:none; float:right; margin-left:10px; font-size:.65em; color:var(--teach); background:var(--teach-bg); border:1px solid #ddd6fe; border-radius:4px; padding:0 6px}
-body.teacher .ref{display:inline-block}
+body.teacher .ref,body.refs-on .ref{display:inline-block}
+body.refs-on .ref{font-weight:400; position:relative; z-index:36}
+body.refs-on .mascot,body.refs-on.presenting .mascot:not(:has(.gerry-bubble:not([hidden]))){z-index:35}
+body.refs-on .watch-out > .ref + b{margin-right:6px}
+.ref-line{text-align:right; overflow:hidden; margin:10px 0 2px}
 
 figure.visual{margin:18px 0 22px; text-align:center}
 figure.visual svg,figure.visual img{max-width:100%; height:auto; max-height:70vh}
@@ -861,7 +865,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
 @media (max-width:800px){.banner .tq-logo{margin-left:64px}}
 </style>
 </head>
-<body data-np="10" data-wk="">
+<body class="refs-on" data-np="10" data-wk="">
 <main>
 <header class="banner first" id="top">
   <div class="banner-inner">
@@ -954,7 +958,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   
   <div class="docs"><p class="docs-title"><b>Download</b></p><ul><li><a href="docs/Ready-to-Access-Systems-Fact-Sheet.pdf" target="_blank" rel="noopener">Ready to Access Systems fact sheet (PDF)</a></li></ul></div>
   
-  <div class="watch-out"><b>Watch out</b> Forgot your password? Go to <b><a href="https://tafeqld.edu.au/current-students/online-services/technical-support" target="_blank" rel="noopener">tafeqld.edu.au/technical-support</a></b>. You can reset it yourself in two minutes.</div>
+  <div class="watch-out"><span class="ref" title="Reference">NP10 S2 Watch out</span><b>Watch out</b> Forgot your password? Go to <b><a href="https://tafeqld.edu.au/current-students/online-services/technical-support" target="_blank" rel="noopener">tafeqld.edu.au/technical-support</a></b>. You can reset it yourself in two minutes.</div>
   
   
   
@@ -1011,7 +1015,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   
   <p>Do you have your <b>own support worker</b> who comes to class with you? Read the <a href="https://acrobat.adobe.com/link/review?uri=urn:aaid:scds:US:b2d7d93a-885d-31f9-8f0e-e6198364ed30" target="_blank" rel="noopener">External Support Workers Guideline</a> and talk to your teacher.</p>
   
-  <div class="stack" aria-label="Support services cards" data-playall="1"><article class="card" id="s4c1" data-ref="NP10 S4 C1">
+  <div class="stack" aria-label="Support services cards" data-playall="1"><article class="card" id="s4c1" data-ref="NP10 S4 C1"><span class="ref" title="Reference">NP10 S4 C1</span>
       <h3>Learning support</h3>
       
       
@@ -1019,7 +1023,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>Help with <b>study skills</b>, <b>reading, writing and maths</b>.</li><li>Help to plan your time.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o4-s4-c1.mp3" aria-label="Listen: Learning support"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s4c2" data-ref="NP10 S4 C2">
+    </article><article class="card" id="s4c2" data-ref="NP10 S4 C2"><span class="ref" title="Reference">NP10 S4 C2</span>
       <h3>Mental health and wellbeing</h3>
       
       
@@ -1027,7 +1031,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li><b>Counsellors</b> you can talk to, for free: <a href="https://tafeqld.edu.au/current-students/support-services/mental-health-and-wellbeing" target="_blank" rel="noopener">mental health and wellbeing</a>.</li><li>For stress, worry, or problems at home.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o4-s4-c2.mp3" aria-label="Listen: Mental health and wellbeing"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s4c3" data-ref="NP10 S4 C3">
+    </article><article class="card" id="s4c3" data-ref="NP10 S4 C3"><span class="ref" title="Reference">NP10 S4 C3</span>
       <h3>AccessAbility</h3>
       
       
@@ -1035,7 +1039,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>For students with a <b>disability</b>, a <b>health condition</b> or a <b>learning difficulty</b>.</li><li><a href="https://outlook.office.com/bookwithme/user/f81478c3e0e74c749dca25199af7feb1%40tafeqld.edu.au?anonymous" target="_blank" rel="noopener">Book an interview</a> to make an <b><a class="term" href="0-index.html#g-accessability" data-term="accessability" title="What does this word mean?">AccessAbility</a> Plan</b>: online, or face to face in Toowoomba or Ipswich. Springfield on request.</li><li>Email <b>AccessAbility.SouthWest@tafeqld.edu.au</b></li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o4-s4-c3.mp3" aria-label="Listen: AccessAbility"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s4c4" data-ref="NP10 S4 C4">
+    </article><article class="card" id="s4c4" data-ref="NP10 S4 C4"><span class="ref" title="Reference">NP10 S4 C4</span>
       <h3>Aboriginal and Torres Strait Islander students</h3>
       
       
@@ -1043,7 +1047,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li><b>Indigenous Student Support Officers</b> are here for you.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o4-s4-c4.mp3" aria-label="Listen: Aboriginal and Torres Strait Islander students"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s4c5" data-ref="NP10 S4 C5">
+    </article><article class="card" id="s4c5" data-ref="NP10 S4 C5"><span class="ref" title="Reference">NP10 S4 C5</span>
       <h3>International students</h3>
       
       
@@ -1051,7 +1055,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
       <ul><li>A support team for <b>visa, study and settling in</b> questions.</li></ul>
       
       <div class="card-audio"><button type="button" class="say" data-audio="audio/o4-s4-c5.mp3" aria-label="Listen: International students"><span class="ico">&#9654;</span> Listen</button></div>
-    </article><article class="card" id="s4c6" data-ref="NP10 S4 C6">
+    </article><article class="card" id="s4c6" data-ref="NP10 S4 C6"><span class="ref" title="Reference">NP10 S4 C6</span>
       <h3>Careers and jobs</h3>
       
       
@@ -1261,7 +1265,7 @@ table.plan tr.key td{background:#fff6dc; font-weight:700}
   <div class="body"></div>
   <div class="foot"><button type="button" class="big-back">Back</button><button type="button" class="next big-next">Next card</button></div>
 </div>
-<script>var GLOSS = {"studiosity":["Studiosity","A free online service for TAFE students. A person gives you feedback on your writing or helps you live in a chat."],"student-portal":["Student Portal","A TAFE website where you see your enrolment, your results and your fees, and change your details."],"accessability":["AccessAbility","The TAFE service that supports students with a disability, a health condition or a learning difficulty."],"student-id":["Student ID","Your nine digit student number. You use it to log in."]}; var TEACHER = {"salt":"UkA4hdZLEpKuoIpcYqHtHQ==","iv":"uQnelQuD6qDgZTHu","ct":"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"}; var ANNOUNCE = {"first":{"mascot":"kate","voice":"Natasha","pitch":1.05,"none":"Nobody got every activity right first time. That is fine. Read the notes and try once more.","some":"Right on course! {who} got every activity right first time. Well done!"},"second":{"mascot":"lenny","voice":"William","pitch":1.1,"none":"No winners yet? Good. I am not the only one who is behind.","some":"Oh no. {who} got all {n} right first time. They are so organised. I need to catch up."}}; var MASCOT_LINES = {"kate":{"lines":["Nobody finishes a course alone. Ask for help. That is what the services are for.","Studiosity is free. A real person reads your writing and helps you make it better."],"prefix":"kate-l4-"},"lenny":{"lines":["I did not ask for help. I thought I had to do it all by myself. I was wrong.","Free Microsoft Word? And I paid for it. Typical me."],"prefix":"lenny-l4-"}};</script>
+<script>var GLOSS = {"studiosity":["Studiosity","A free online service for TAFE students. A person gives you feedback on your writing or helps you live in a chat."],"student-portal":["Student Portal","A TAFE website where you see your enrolment, your results and your fees, and change your details."],"accessability":["AccessAbility","The TAFE service that supports students with a disability, a health condition or a learning difficulty."],"student-id":["Student ID","Your nine digit student number. You use it to log in."]}; var TEACHER = {"salt":"vXAIC4OdiwxoHO2Dkp8lWA==","iv":"I47RFNvfdQ2QOuhn","ct":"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"}; var ANNOUNCE = {"first":{"mascot":"kate","voice":"Natasha","pitch":1.05,"none":"Nobody got every activity right first time. That is fine. Read the notes and try once more.","some":"Right on course! {who} got every activity right first time. Well done!"},"second":{"mascot":"lenny","voice":"William","pitch":1.1,"none":"No winners yet? Good. I am not the only one who is behind.","some":"Oh no. {who} got all {n} right first time. They are so organised. I need to catch up."}}; var MASCOT_LINES = {"kate":{"lines":["Nobody finishes a course alone. Ask for help. That is what the services are for.","Studiosity is free. A real person reads your writing and helps you make it better."],"prefix":"kate-l4-"},"lenny":{"lines":["I did not ask for help. I thought I had to do it all by myself. I was wrong.","Free Microsoft Word? And I paid for it. Typical me."],"prefix":"lenny-l4-"}};</script>
 <script>(function(){
   var ANGLES = [-8, -5.5, -9, -4.5, -7, -6, -8.5, -4, -6.5];
   var big = document.querySelector('.big'), bigBody = big.querySelector('.body'),
