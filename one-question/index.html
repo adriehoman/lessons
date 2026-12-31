@@ -9,7 +9,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:#0d0a1a;color:#fff;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;overflow:hidden;text-align:center}
-.lights{position:fixed;inset:-30%;opacity:0;transition:opacity 1.5s;background:
+.lights{position:fixed;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;opacity:0;transition:opacity 1.5s;background:
  radial-gradient(circle at 25% 30%,#ff3d81 0,transparent 32%),
  radial-gradient(circle at 75% 30%,#ffb703 0,transparent 30%),
  radial-gradient(circle at 30% 75%,#00b4d8 0,transparent 32%),
@@ -211,10 +211,12 @@ function arc(x, y, r, a, b, w = 4) { c.beginPath(); c.arc(x, y, r, a, b); c.line
 function say(s, x, y, size, col, al = 'center') { c.font = `bold ${size}px "Trebuchet MS",Arial,sans-serif`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
 
 const kids = [
-  { x: 165, skin: '#e8b48a', hair: '#3b2418', top: '#ef476f', bad: 'phone', long: true },
-  { x: 390, skin: '#8d5a3b', hair: '#1d1512', top: '#06d6a0', bad: 'sleep' },
-  { x: 890, skin: '#f3cfb0', hair: '#c9772e', top: '#ffd166', bad: 'plane' },
-  { x: 1115, skin: '#b77b52', hair: '#241a2e', top: '#4d96ff', bad: 'dance', long: true }
+  { x: 95, skin: '#e8b48a', hair: '#3b2418', top: '#ef476f', bad: 'phone', long: true },
+  { x: 265, skin: '#f3cfb0', hair: '#e0b252', top: '#ff8c42', bad: 'chat', long: true, face: 1, words: 'Blah blah!' },
+  { x: 435, skin: '#6f4429', hair: '#1a1210', top: '#9ef01a', bad: 'chat', face: -1, words: 'Ha ha ha!' },
+  { x: 845, skin: '#8d5a3b', hair: '#1d1512', top: '#06d6a0', bad: 'sleep' },
+  { x: 1015, skin: '#f3cfb0', hair: '#c9772e', top: '#ffd166', bad: 'plane' },
+  { x: 1185, skin: '#b77b52', hair: '#241a2e', top: '#4d96ff', bad: 'dance', long: true }
 ];
 function kid(k, i, t, mode, jump) {
   const beat = Math.sin(t * Math.PI * 4 + i), work = mode === 'work', shock = mode === 'shock';
@@ -222,10 +224,14 @@ function kid(k, i, t, mode, jump) {
   if (mode === 'sleep') { hy = -8 + Math.sin(t * 2) * 3; tilt = 1.1; }
   if (mode === 'dance') { hx = beat * 14; tilt = beat * .18; }
   if (mode === 'phone') { hy = -70; tilt = .12; }
+  // the two chatty students take turns to talk
+  const talking = mode === 'chat' && (Math.floor(t / 1.6) % 2 === 0) === (k.face > 0);
+  if (mode === 'chat') { hx = k.face * 14; tilt = k.face * .14 + (talking ? beat * .05 : 0); }
   if (work) { hy = -62 + beat * 2; }
   c.save(); c.translate(k.x, 520 - jump);
   box(-50, mode === 'sleep' ? 5 : -30, 100, 140, 34, k.top);
   if (mode === 'dance') { line([[-42, -8], [-85, -50 + beat * 14], [-70, -115 + beat * 22]], 22, k.top); line([[42, -8], [85, -50 - beat * 14], [70, -115 - beat * 22]], 22, k.top); dot(-70, -122 + beat * 22, 14, k.skin); dot(70, -122 - beat * 22, 14, k.skin); }
+  if (mode === 'chat') { const u = talking ? beat * 12 : 0, f = k.face; line([[f * 42, -8], [f * 78, 10], [f * 82, -42 + u]], 22, k.top); dot(f * 82, -50 + u, 14, k.skin); line([[-f * 42, -8], [-f * 58, 48]], 20, k.top); }
   if (shock) for (const s of [-1, 1]) { line([[s * 42, -8], [s * 88, -40], [s * 80, -100]], 22, k.top); dot(s * 80, -108, 14, k.skin); }
   c.save(); c.translate(hx, hy); c.rotate(tilt);
   if (k.long) box(-50, -38, 100, 88, 36, k.hair);
@@ -234,13 +240,14 @@ function kid(k, i, t, mode, jump) {
   if (shock) { for (const s of [-1, 1]) { dot(s * 16, 0, 12, '#fff'); dot(s * 16, 0, 4, INK); } dot(0, 25, 8, '#7a1f35', 11); }
   else if (mode === 'sleep') { arc(-15, 3, 8, .2, 2.9); arc(15, 3, 8, .2, 2.9); dot(2, 24, 5 + Math.sin(t * 2) * 2, '#7a1f35'); }
   else {
-    const d = work || mode === 'phone' ? 8 : 0;
-    dot(-15, 2 + d, 5, INK); dot(15, 2 + d, 5, INK);
-    if (work) arc(0, 26, 6, 0, 3.14); else { arc(0, 14, 14, .2, 2.9); }
+    const g = mode === 'chat' ? k.face * 7 : 0, d = work || mode === 'phone' ? 8 : 0;
+    dot(-15 + g, 2 + d, 5, INK); dot(15 + g, 2 + d, 5, INK);
+    if (work) arc(0, 26, 6, 0, 3.14); else if (talking) dot(g, 22, 10, '#7a1f35', 4 + Math.abs(Math.sin(t * 11)) * 8); else { arc(0, 14, 14, .2, 2.9); }
   }
   if (mode === 'dance') { arc(0, -4, 48, 3.3, 6.1, 8); box(-56, -14, 16, 32, 7, '#ff3d81'); box(40, -14, 16, 32, 7, '#ff3d81'); }
   c.restore();
   if (mode === 'sleep') for (let z = 0; z < 3; z++) { const q = (t * .4 + z / 3) % 1; c.globalAlpha = 1 - q; say('Z', 45 + q * 40, -50 - q * 110, 22 + q * 26, '#fff'); c.globalAlpha = 1; }
+  if (talking) { const f = k.face; box(-88 - f * 12, -204, 176, 58, 26, '#fff', 4); c.beginPath(); c.moveTo(-12, -149); c.lineTo(f * 10, -124); c.lineTo(14, -149); c.fillStyle = '#fff'; c.fill(); say(k.words, -f * 12, -174, 30, INK); }
   c.restore();
   // desk
   box(k.x - 105, 580, 210, 24, 8, '#c98b4e'); box(k.x - 90, 604, 16, 90, 4, '#8f5d30'); box(k.x + 74, 604, 16, 90, 4, '#8f5d30');
@@ -262,7 +269,7 @@ function kid(k, i, t, mode, jump) {
 }
 function plane(t) {
   const q = (t * .35) % 1; if (q < .12) return;
-  const u = (q - .12) / .88, x = 920 - u * 1050, y = 400 - Math.sin(u * 3.1) * 190 + Math.sin(u * 18) * 12;
+  const u = (q - .12) / .88, x = 1035 - u * 1150, y = 450 - Math.sin(u * 3.1) * 190 + Math.sin(u * 18) * 12;
   c.save(); c.translate(x, y); c.rotate(Math.sin(u * 9) * .2);
   c.beginPath(); c.moveTo(-38, 0); c.lineTo(26, -18); c.lineTo(12, 0); c.lineTo(26, 16); c.closePath(); c.fillStyle = '#fff'; c.fill(); line([[-38, 0], [12, 0]], 3, '#aab'); c.restore();
 }
@@ -312,11 +319,11 @@ function draw(t, s) {
   dot(1130, 130, 55, '#fff'); arc(1130, 130, 55, 0, 7, 7); line([[1130, 130], [1130 + Math.sin(t) * 38, 130 - Math.cos(t) * 38]], 5, INK); line([[1130, 130], [1150, 145]], 7, INK);
   box(70, 70, 160, 130, 8, '#bde0fe'); line([[150, 70], [150, 200]], 7, '#fff'); line([[70, 135], [230, 135]], 7, '#fff');
   if (tough) { const g = c.createRadialGradient(640, 330, 150, 640, 360, 800); g.addColorStop(0, 'rgba(120,0,30,0)'); g.addColorStop(1, `rgba(90,0,40,${.8 * tough})`); c.fillStyle = g; c.fillRect(-20, -20, 1320, 760); }
-  kids.forEach((k, i) => kid(k, i, t, mode(k), jump));
+  kids.forEach((k, i) => { c.save(); c.translate(k.x, 694); c.scale(.8, .8); c.translate(-k.x, -694); kid(k, i, t, mode(k), jump); c.restore(); });
   teacher(t, p, tough);
   box(520, 575, 240, 28, 8, '#a86b35'); box(535, 603, 210, 95, 6, '#8f5d30');
   if (p >= WHACK && p < WHACK + 1.2) burst(640, 500, 84);
-  if (mode(kids[2]) === 'plane') plane(t);
+  if (mode(kids[4]) === 'plane') plane(t);
   c.restore();
   const cap = p < WHACK - .1 ? 'Uh oh...' : p < WHACK + .9 ? '' : p < 15 ? 'Suddenly, everyone loves work!' : 'Meanwhile, in class...';
   if (cap) { c.font = 'bold 34px "Trebuchet MS",Arial'; const w = c.measureText(cap).width + 50; box(640 - w / 2, 652, w, 54, 27, 'rgba(20,14,40,.88)'); say(cap, 640, 680, 34, '#fff'); }
