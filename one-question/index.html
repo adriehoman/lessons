@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>One Question</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0d0a1a;color:#fff;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;overflow:hidden;text-align:center}
+.lights{position:fixed;inset:-30%;opacity:0;transition:opacity 1.5s;background:
+ radial-gradient(circle at 25% 30%,#ff3d81 0,transparent 32%),
+ radial-gradient(circle at 75% 30%,#ffb703 0,transparent 30%),
+ radial-gradient(circle at 30% 75%,#00b4d8 0,transparent 32%),
+ radial-gradient(circle at 75% 75%,#8338ec 0,transparent 34%);animation:turn 24s linear infinite}
+.party .lights{opacity:.75}
+@keyframes turn{to{transform:rotate(360deg)}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 5vw}
+.screen.on{display:flex}
+h1{font-size:clamp(2.2rem,7.5vw,8rem);line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(1.6rem,4.2vw,4.2rem);line-height:1.15}
+p{font-size:clamp(1rem,1.7vw,1.6rem)}
+b{color:#ffca3a}
+.pop{animation:pop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#count{font-size:min(60vh,50vw);line-height:1;color:#ffca3a;font-weight:bold}
+button,a.btn{font:inherit;font-weight:bold;font-size:clamp(1.1rem,2vw,2rem);padding:.6em 1.3em;border:0;border-radius:99px;background:#ffca3a;color:#1a1030;cursor:pointer;text-decoration:none;display:inline-block}
+button.quiet{background:#2c2446;color:#fff;font-size:1.1rem}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#s-song.on{flex-direction:row;gap:2vw;padding:2vh 2vw}
+#toon{width:min(70vw,160vh);height:auto;border-radius:18px;display:block}
+.side{width:24vw;min-width:240px;display:flex;flex-direction:column;align-items:center;gap:2.5vh}
+@media (max-width:800px){#s-song.on{flex-direction:column}#toon{width:94vw}.side{width:94vw}}
+#frame{width:100%;min-height:200px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#frame iframe{width:100%;height:100%;border:0;display:block}
+details{position:fixed;left:16px;bottom:16px;text-align:left;background:#1c1630;border-radius:12px;padding:10px 16px;font-size:1rem}
+summary{cursor:pointer}
+label{display:block;margin:10px 0}
+#hits{width:11em}
+input{width:5em;font:inherit;padding:4px 8px;margin-left:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.lights,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="lights"></div>
+
+<section class="screen on" id="s-start">
+  <h2>Excuse me, everyone...</h2>
+  <button id="go">Start</button>
+  <details>
+    <summary>Teacher settings</summary>
+    <label>Start the song at second <input id="from" type="number" min="0"></label>
+    <label>Stop the song at second <input id="to" type="number" min="1"></label>
+    <label>Teacher gets tough at seconds <input id="hits" type="text" placeholder="e.g. 42, 95"></label>
+    <p style="font-size:.9rem;max-width:24em">Easy way: play the song and press the T key when you hear the "trouble" line. The page remembers it.</p>
+  </details>
+</section>
+
+<section class="screen" id="s-text"><h1 id="words" aria-live="polite"></h1></section>
+<section class="screen" id="s-count"><div id="count"></div></section>
+
+<section class="screen" id="s-song">
+  <canvas id="toon" width="1280" height="720" role="img" aria-label="Cartoon: students avoid their work until the teacher gets tough"></canvas>
+  <div class="side">
+  <h2>Well... <b>WHY?</b></h2>
+  <div id="frame"><div id="player"></div></div>
+  <a class="btn" id="link" target="_blank" rel="noopener" hidden>Play the song on YouTube</a>
+  <button class="quiet" id="tough">Tough teacher (T)</button>
+  <button class="quiet" id="stop">Stop the song</button>
+  </div>
+</section>
+
+<section class="screen" id="s-end">
+  <h1 class="pop">Okay, back to work, <b>superstars!</b></h1>
+  <button class="quiet" id="again">Start again</button>
+</section>
+
+<script>
+// Change these to use another song or other default times (in seconds).
+const VIDEO = 'YZbB-tOAueM', DEFAULT_START = 0, DEFAULT_STOP = 173;
+
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+$('from').value = load('oq-from', DEFAULT_START);
+$('to').value = load('oq-to', DEFAULT_STOP);
+$('hits').value = load('oq-hits', '');
+$('hits').onchange = e => save('oq-hits', e.target.value);
+$('from').onchange = e => save('oq-from', e.target.value);
+$('to').onchange = e => save('oq-to', e.target.value);
+const from = () => Math.max(0, Number($('from').value) || 0);
+const to = () => { const t = Number($('to').value); return t > from() ? t : from() + 60; };
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  document.body.classList.toggle('party', id === 's-song' || id === 's-end');
+}
+
+// YouTube player. It needs a web address, so it is skipped when opened as a file.
+let player, ready = false, failed = location.protocol === 'file:', timer;
+if (!failed) {
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('player', {
+      videoId: VIDEO, playerVars: { rel: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: () => { ready = true; },
+        onError: () => { failed = true; if ($('s-song').classList.contains('on')) useLink(); },
+        onStateChange: e => { if (e.data === 0 && $('s-song').classList.contains('on')) finish(); }
+      }
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { failed = true; };
+  document.head.append(s);
+}
+function useLink() {
+  $('frame').hidden = true;
+  $('link').href = `https://www.youtube.com/watch?v=${VIDEO}&t=${from()}s`;
+  $('link').hidden = false;
+  $('stop').textContent = 'Finish';
+  $('link').onclick = e => {
+    popup = window.open($('link').href, 'song', `width=480,height=400,left=${screen.availWidth - 500},top=${screen.availHeight - 460}`);
+    if (popup) e.preventDefault();
+    clock0 = performance.now();
+    clearInterval(timer);
+    timer = setInterval(() => { if (songTime() >= to()) finish(); }, 250);
+  };
+}
+
+// Drum roll made by the browser.
+let ctx;
+function hit(at, vol, len, freq) {
+  const n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  const f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  n.buffer = b; n.connect(f).connect(g).connect(ctx.destination); n.start(at);
+}
+function drumRoll(sec) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (let x = 0; x < sec; x += 0.055) hit(t + x, 0.12 + 0.4 * x / sec, 0.09, 1400);
+  hit(t + sec, 0.9, 1.2, 9000);
+}
+
+function words(html) {
+  $('words').innerHTML = html;
+  $('words').classList.remove('pop'); void $('words').offsetWidth; $('words').classList.add('pop');
+}
+async function run() {
+  try { ctx = ctx || new AudioContext(); ctx.resume(); } catch {}
+  show('s-text');
+  words('I have <b>ONE</b> question for you...'); await wait(3200);
+  words('Just one.'); await wait(1800);
+  words('Think carefully...'); await wait(2200);
+  show('s-count'); drumRoll(3);
+  for (const n of [3, 2, 1]) {
+    $('count').textContent = n;
+    $('count').classList.remove('pop'); void $('count').offsetWidth; $('count').classList.add('pop');
+    await wait(1000);
+  }
+  show('s-song'); clock0 = 0; startToon();
+  if (failed || !ready) return useLink();
+  player.setVolume(100); player.seekTo(from(), true); player.playVideo();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const left = to() - player.getCurrentTime();
+    if (player.getPlayerState() !== 1) return;
+    if (left <= 0) finish(); else if (left < 2) player.setVolume(Math.round(left * 50));
+  }, 150);
+}
+function finish() {
+  clearInterval(timer);
+  if (ready) player.pauseVideo();
+  try { popup?.close(); } catch {}
+  show('s-end');
+}
+
+// ---------- Cartoon ----------
+let clock0 = 0, popup;
+function songTime() {
+  if (ready && !failed) return player.getCurrentTime() || 0;
+  return clock0 ? from() + (performance.now() - clock0) / 1000 : from();
+}
+const hits = () => {
+  const a = $('hits').value.split(/[^\d.]+/).filter(Boolean).map(Number).sort((x, y) => x - y);
+  return a.length ? a : [from() + 30];
+};
+function toughNow() {
+  if (!$('s-song').classList.contains('on')) return;
+  const now = Math.round(songTime() * 10) / 10;
+  const kept = $('hits').value ? hits().filter(x => Math.abs(x - now) > 8) : [];
+  $('hits').value = [...kept, now].sort((x, y) => x - y).join(', ');
+  save('oq-hits', $('hits').value);
+}
+$('tough').onclick = toughNow;
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 't' && !e.repeat && e.target.tagName !== 'INPUT') toughNow(); });
+
+const c = $('toon').getContext('2d'), INK = '#2b2140', WHACK = 3;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+function box(x, y, w, h, r, f, s) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); if (s) { c.strokeStyle = INK; c.lineWidth = s; c.stroke(); } }
+function dot(x, y, r, f, ry = r) { c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fillStyle = f; c.fill(); }
+function line(pts, w, col) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.lineWidth = w; c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; c.stroke(); }
+function arc(x, y, r, a, b, w = 4) { c.beginPath(); c.arc(x, y, r, a, b); c.lineWidth = w; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); }
+function say(s, x, y, size, col, al = 'center') { c.font = `bold ${size}px "Trebuchet MS",Arial,sans-serif`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
+
+const kids = [
+  { x: 165, skin: '#e8b48a', hair: '#3b2418', top: '#ef476f', bad: 'phone', long: true },
+  { x: 390, skin: '#8d5a3b', hair: '#1d1512', top: '#06d6a0', bad: 'sleep' },
+  { x: 890, skin: '#f3cfb0', hair: '#c9772e', top: '#ffd166', bad: 'plane' },
+  { x: 1115, skin: '#b77b52', hair: '#241a2e', top: '#4d96ff', bad: 'dance', long: true }
+];
+function kid(k, i, t, mode, jump) {
+  const beat = Math.sin(t * Math.PI * 4 + i), work = mode === 'work', shock = mode === 'shock';
+  let hx = 0, hy = -75, tilt = 0;
+  if (mode === 'sleep') { hy = -8 + Math.sin(t * 2) * 3; tilt = 1.1; }
+  if (mode === 'dance') { hx = beat * 14; tilt = beat * .18; }
+  if (mode === 'phone') { hy = -70; tilt = .12; }
+  if (work) { hy = -62 + beat * 2; }
+  c.save(); c.translate(k.x, 520 - jump);
+  box(-50, mode === 'sleep' ? 5 : -30, 100, 140, 34, k.top);
+  if (mode === 'dance') { line([[-42, -8], [-85, -50 + beat * 14], [-70, -115 + beat * 22]], 22, k.top); line([[42, -8], [85, -50 - beat * 14], [70, -115 - beat * 22]], 22, k.top); dot(-70, -122 + beat * 22, 14, k.skin); dot(70, -122 - beat * 22, 14, k.skin); }
+  if (shock) for (const s of [-1, 1]) { line([[s * 42, -8], [s * 88, -40], [s * 80, -100]], 22, k.top); dot(s * 80, -108, 14, k.skin); }
+  c.save(); c.translate(hx, hy); c.rotate(tilt);
+  if (k.long) box(-50, -38, 100, 88, 36, k.hair);
+  dot(0, 0, 43, k.skin);
+  c.beginPath(); c.arc(0, -6, 45, Math.PI, 0); c.quadraticCurveTo(10, -30, -45, -6); c.fillStyle = k.hair; c.fill();
+  if (shock) { for (const s of [-1, 1]) { dot(s * 16, 0, 12, '#fff'); dot(s * 16, 0, 4, INK); } dot(0, 25, 8, '#7a1f35', 11); }
+  else if (mode === 'sleep') { arc(-15, 3, 8, .2, 2.9); arc(15, 3, 8, .2, 2.9); dot(2, 24, 5 + Math.sin(t * 2) * 2, '#7a1f35'); }
+  else {
+    const d = work || mode === 'phone' ? 8 : 0;
+    dot(-15, 2 + d, 5, INK); dot(15, 2 + d, 5, INK);
+    if (work) arc(0, 26, 6, 0, 3.14); else { arc(0, 14, 14, .2, 2.9); }
+  }
+  if (mode === 'dance') { arc(0, -4, 48, 3.3, 6.1, 8); box(-56, -14, 16, 32, 7, '#ff3d81'); box(40, -14, 16, 32, 7, '#ff3d81'); }
+  c.restore();
+  if (mode === 'sleep') for (let z = 0; z < 3; z++) { const q = (t * .4 + z / 3) % 1; c.globalAlpha = 1 - q; say('Z', 45 + q * 40, -50 - q * 110, 22 + q * 26, '#fff'); c.globalAlpha = 1; }
+  c.restore();
+  // desk
+  box(k.x - 105, 580, 210, 24, 8, '#c98b4e'); box(k.x - 90, 604, 16, 90, 4, '#8f5d30'); box(k.x + 74, 604, 16, 90, 4, '#8f5d30');
+  c.save(); c.translate(k.x, 0);
+  if (work) {
+    const w = Math.sin(t * 26 + i) * 9;
+    box(-48, 556, 96, 26, 3, '#fff'); for (let n = 0; n < 3; n++) line([[-36, 563 + n * 6], [10 + n * 8, 563 + n * 6]], 2, '#9aa');
+    line([[46, 520], [68, 555], [34 + w, 562]], 20, k.top); dot(32 + w, 562, 12, k.skin); line([[28 + w, 566], [40 + w, 535]], 5, '#ffb703');
+  } else if (mode === 'phone') {
+    line([[-42, 515], [-62, 555], [-14, 545]], 20, k.top); line([[42, 515], [62, 555], [14, 545]], 20, k.top);
+    box(-17, 508, 34, 56, 6, '#1b1b2b'); dot(-19, 545, 11, k.skin); dot(19, 545 + beat * 3, 11, k.skin);
+    const q = (t * .6) % 1; c.globalAlpha = 1 - q; say('♥', 38 + q * 14, 500 - q * 70, 28, '#ff3d81'); c.globalAlpha = 1;
+  } else if (mode === 'sleep') { line([[-60, 568], [60, 572]], 24, k.top); }
+  else if (mode === 'plane') {
+    const q = (t * .35) % 1, a = q < .15 ? q / .15 : 0;
+    line([[42, 515], [82, 480 - a * 20], [72 - a * 40, 425]], 22, k.top); dot(70 - a * 40, 418, 14, k.skin); line([[-42, 515], [-58, 568]], 20, k.top);
+  }
+  c.restore();
+}
+function plane(t) {
+  const q = (t * .35) % 1; if (q < .12) return;
+  const u = (q - .12) / .88, x = 920 - u * 1050, y = 400 - Math.sin(u * 3.1) * 190 + Math.sin(u * 18) * 12;
+  c.save(); c.translate(x, y); c.rotate(Math.sin(u * 9) * .2);
+  c.beginPath(); c.moveTo(-38, 0); c.lineTo(26, -18); c.lineTo(12, 0); c.lineTo(26, 16); c.closePath(); c.fillStyle = '#fff'; c.fill(); line([[-38, 0], [12, 0]], 3, '#aab'); c.restore();
+}
+function teacher(t, p, tough) {
+  const g = ease(tough), sc = 1 + g * .42;
+  c.save(); c.translate(640, 640); c.scale(sc, sc);
+  const back = tough <= .05, beat = Math.sin(t * Math.PI * 2);
+  c.translate(back ? Math.sin(t * 1.3) * 40 : 0, 0);
+  box(-55, -215, 110, 215, 38, '#7b2cbf');
+  if (back) {
+    line([[45, -190], [85, -240], [70 + Math.sin(t * 9) * 12, -300]], 24, '#7b2cbf'); dot(70 + Math.sin(t * 9) * 12, -308, 13, '#eabf9b');
+    line([[-45, -190], [-72, -130]], 24, '#7b2cbf');
+    dot(0, -262, 48, '#6b4a3a'); dot(0, -315, 24, '#6b4a3a');
+  } else {
+    box(-14, -215, 28, 60, 8, '#fff');
+    dot(0, -318, 24, '#6b4a3a'); dot(0, -270, 52, '#6b4a3a'); dot(0, -258, 45, '#eabf9b');
+    c.beginPath(); c.arc(0, -266, 47, Math.PI, 0); c.quadraticCurveTo(0, -300, -47, -266); c.fillStyle = '#6b4a3a'; c.fill();
+    const drop = ease((p - .8) / .5) * 40;                       // sunglasses slide down
+    if (drop < 38) { dot(-16, -260, 5, INK); dot(16, -260, 5, INK); }
+    c.save(); c.translate(0, drop - 40); box(-40, -272, 36, 26, 9, '#111'); box(4, -272, 36, 26, 9, '#111'); line([[-42, -264], [42, -264]], 6, '#111'); line([[-32, -266], [-24, -254]], 4, '#fff'); c.restore();
+    c.beginPath(); c.moveTo(-14, -228); c.quadraticCurveTo(6, -218, 20, -236); c.lineWidth = 5; c.strokeStyle = '#a4133c'; c.stroke();
+    // arms and stick: she taps her own hand, then smacks HER desk
+    const up = p > WHACK - .7 && p < WHACK, down = p >= WHACK && p < WHACK + 1.2;
+    let hand = [58, -150], ang = -2.75 + Math.abs(Math.sin(t * 6)) * .4;
+    if (up) { hand = [95, -260]; ang = -1.9; } else if (down) { hand = [80, -95]; ang = .05 + Math.PI; } else if (p >= WHACK) { hand = [62, -165]; ang = -1.1; }
+    line([[-46, -188], [-88, -150], down || up ? [-70, -110] : [-50, -140]], 24, '#7b2cbf'); dot(...(down || up ? [-68, -106] : [-48, -138]), 13, '#eabf9b');
+    c.save(); c.translate(...hand); c.rotate(ang); box(-24, -6, 175, 12, 6, '#d4a056', 2); c.restore();
+    line([[46, -188], [96, -165], hand], 24, '#7b2cbf'); dot(...hand, 14, '#eabf9b');
+  }
+  c.restore();
+}
+function burst(x, y, r) {
+  c.save(); c.translate(x, y); c.rotate(-.08); c.beginPath();
+  for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283, q = i % 2 ? r * .68 : r; c.lineTo(Math.cos(a) * q * 1.5, Math.sin(a) * q); }
+  c.closePath(); c.fillStyle = '#ffca3a'; c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); say('WHACK!', 0, 4, r * .5, '#d00000'); c.restore();
+}
+function draw(t, s) {
+  const last = hits().filter(x => x <= s).pop(), p = last === undefined ? 1e3 : s - last;
+  const tough = p < 13 ? Math.min(clamp(p / .8), clamp(13 - p)) : 0;
+  const mode = k => p >= WHACK && p < WHACK + .9 ? 'shock' : p >= WHACK + .9 && p < 15 ? 'work' : k.bad;
+  const jump = p >= WHACK && p < WHACK + .9 ? Math.sin((p - WHACK) / .9 * Math.PI) * 55 : 0;
+  c.save();
+  if (!calm && p >= WHACK && p < WHACK + .4) c.translate(Math.sin(t * 70) * 9, Math.cos(t * 60) * 7);
+  c.fillStyle = '#5fb0b7'; c.fillRect(-20, -20, 1320, 760); c.fillStyle = '#d9b98a'; c.fillRect(-20, 610, 1320, 140);
+  box(300, 50, 680, 300, 12, '#2d6a4f', 0); c.lineWidth = 14; c.strokeStyle = '#8f5d30'; c.stroke();
+  say('TODAY', 345, 100, 40, '#fff', 'left'); say('Finish your work!', 345, 152, 32, '#d8f3dc', 'left');
+  dot(1130, 130, 55, '#fff'); arc(1130, 130, 55, 0, 7, 7); line([[1130, 130], [1130 + Math.sin(t) * 38, 130 - Math.cos(t) * 38]], 5, INK); line([[1130, 130], [1150, 145]], 7, INK);
+  box(70, 70, 160, 130, 8, '#bde0fe'); line([[150, 70], [150, 200]], 7, '#fff'); line([[70, 135], [230, 135]], 7, '#fff');
+  if (tough) { const g = c.createRadialGradient(640, 330, 150, 640, 360, 800); g.addColorStop(0, 'rgba(120,0,30,0)'); g.addColorStop(1, `rgba(90,0,40,${.8 * tough})`); c.fillStyle = g; c.fillRect(-20, -20, 1320, 760); }
+  kids.forEach((k, i) => kid(k, i, t, mode(k), jump));
+  teacher(t, p, tough);
+  box(520, 575, 240, 28, 8, '#a86b35'); box(535, 603, 210, 95, 6, '#8f5d30');
+  if (p >= WHACK && p < WHACK + 1.2) burst(640, 500, 84);
+  if (mode(kids[2]) === 'plane') plane(t);
+  c.restore();
+  const cap = p < WHACK - .1 ? 'Uh oh...' : p < WHACK + .9 ? '' : p < 15 ? 'Suddenly, everyone loves work!' : 'Meanwhile, in class...';
+  if (cap) { c.font = 'bold 34px "Trebuchet MS",Arial'; const w = c.measureText(cap).width + 50; box(640 - w / 2, 652, w, 54, 27, 'rgba(20,14,40,.88)'); say(cap, 640, 680, 34, '#fff'); }
+}
+let raf;
+function startToon() {
+  cancelAnimationFrame(raf);
+  const loop = n => { if (!$('s-song').classList.contains('on')) return; draw(n / 1000, songTime()); raf = requestAnimationFrame(loop); };
+  raf = requestAnimationFrame(loop);
+}
+
+$('go').onclick = run;
+$('stop').onclick = finish;
+$('again').onclick = () => show('s-start');
+</script>
+</body>
+</html>
