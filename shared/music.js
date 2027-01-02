@@ -14,6 +14,37 @@
     + '.tmusic input{font:inherit;width:4.5em;padding:4px 6px;border-radius:6px;border:0;color:#14213d;background:#fff}'
     + '@media (max-width:800px){body.tv-pill .tmusic{grid-template-columns:1fr}}@media print{.tmusic{display:none!important}}';
   document.head.appendChild(css);
+  if(M.suno) return sunoCards();
+  /* A song that plays from Suno's own player (suno: song id, no download). Suno's player cannot be controlled, so the page notices the press on
+     Play (the page loses focus to the player) and starts a silent video (video: file) at that moment. The next press pauses both.
+     The end card plays a silent review (review: file). 2 Jan 2027. */
+  function sunoCards(){
+    css.textContent += 'body.tv-pill .tmusic{grid-template-columns:minmax(300px,60%) 1fr}@media (max-width:800px){body.tv-pill .tmusic{grid-template-columns:1fr}}.tmusic video{width:100%;height:100%;display:block}.tmusic .tm-vid.hid video{visibility:hidden}.tmusic .tm-suno{height:170px;margin:0 0 12px;border-radius:10px;overflow:hidden;background:#0b1526}.tmusic .tm-vid:fullscreen{border-radius:0}';
+    var mk = function(id, head, ask, src){ var el = document.createElement('section'); el.className = 'tmusic'; el.id = 'music-' + id; el.setAttribute('aria-label', 'Topic music');
+      el.innerHTML = '<div class="tm-vid"><video muted playsinline preload="auto"></video></div><div><h2></h2><p class="tm-ask"></p><div class="tm-box"></div><p class="tm-stat" role="status"></p></div>';
+      el.querySelector('h2').textContent = head; el.querySelector('.tm-ask').textContent = ask; var v = el.querySelector('video'); v.muted = true; v._music = true; v._src = src; return el; };
+    var song = M.song + ', ' + M.by, S = mk('start', 'Listen: ' + song, M.ask, M.video), E = mk('end', 'End of this topic: ' + M.song, M.askEnd, M.review);
+    wrap.insertBefore(S, wrap.firstChild); var last = [].slice.call(document.querySelectorAll('section.slide')).pop(); last.parentNode.insertBefore(E, last.nextSibling);
+    var v = S.querySelector('video'), ev = E.querySelector('video'), st = S.querySelector('.tm-stat'), es = E.querySelector('.tm-stat'), fr = null;
+    var btn = function(box, t, f, cls){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if(cls) b.className = cls; b.onclick = f; box.appendChild(b); return b; };
+    var box = S.querySelector('.tm-box'), hold = document.createElement('div'); hold.className = 'tm-suno'; box.appendChild(hold);
+    function load(){ hold.textContent = ''; fr = document.createElement('iframe'); fr.title = 'Suno player: ' + M.song; fr.allow = 'autoplay'; fr.src = 'https://suno.com/embed/' + M.suno; hold.appendChild(fr); v.pause(); try{ v.currentTime = 0; }catch(e){} st.textContent = 'Press Play in the Suno player. The picture starts with the song.'; }
+    function silence(){ if(fr) load(); }
+    btn(box, 'Stop the song and start', function(){ silence(); st.textContent = 'Ready to start.'; first.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    btn(box, 'Start again', silence, 'tm-fade');
+    btn(box, 'Full screen', function(){ var d = S.querySelector('.tm-vid'); if(d.requestFullscreen) d.requestFullscreen(); }, 'tm-fade');
+    var eb = E.querySelector('.tm-box');
+    btn(eb, '\u25B6 Play the review', function(){ silence(); ev.currentTime = 0; ev.play().catch(function(){}); es.textContent = 'No music. Students tell a partner, then look.'; }, 'tm-play');
+    btn(eb, 'Pause', function(){ if(ev.paused) ev.play().catch(function(){}); else ev.pause(); }, 'tm-fade'); ev.addEventListener('ended', function(){ es.textContent = 'Topic finished.'; });
+    window.addEventListener('blur', function(){ setTimeout(function(){
+      if(!fr || document.activeElement !== fr) return;
+      if(v.paused && !v.ended){ document.querySelectorAll('.say.playing').forEach(function(b){ b.click(); }); ev.pause(); v.play().catch(function(){}); st.textContent = 'Playing. Press the Suno button again to pause both.'; } else { v.pause(); st.textContent = 'Paused.'; }
+      setTimeout(function(){ fr.blur(); window.focus(); }, 150); }, 0); });
+    v.addEventListener('ended', function(){ st.textContent = 'Ready to start.'; });
+    function maybe(){ if(document.body.classList.contains('tv-pill')){ if(!fr){ v.src = v._src; ev.src = ev._src; es.textContent = 'Ready.'; load(); } } else if(fr){ hold.textContent = ''; fr = null; v.pause(); ev.pause(); } }
+    new MutationObserver(maybe).observe(document.body, { attributes: true, attributeFilter: ['class'] }); maybe();
+    document.addEventListener('click', function(e){ if(e.isTrusted && e.target.closest('.say,.greet-all-btn')){ if(!v.paused) silence(); ev.pause(); } }, true);
+  }
   if(M.src) css.textContent += 'body.tv-pill .tmusic{grid-template-columns:minmax(300px,60%) 1fr}@media (max-width:800px){body.tv-pill .tmusic{grid-template-columns:1fr}}.tmusic video{width:100%;height:100%;display:block}.tmusic .tm-vid.hid video{visibility:hidden}';
   /* a video file with the same buttons as the YouTube player */
   function filePlayer(box, ready, bad){
