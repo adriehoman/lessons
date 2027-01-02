@@ -34,7 +34,7 @@
     btn(box, 'Start again', silence, 'tm-fade');
     btn(box, 'Full screen', function(){ var d = S.querySelector('.tm-vid'); if(d.requestFullscreen) d.requestFullscreen(); }, 'tm-fade');
     var eb = E.querySelector('.tm-box');
-    btn(eb, '\u25B6 Play the review', function(){ silence(); ev.currentTime = 0; ev.play().catch(function(){}); es.textContent = 'No music. Students tell a partner, then look.'; }, 'tm-play');
+    btn(eb, '\u25B6 Play the review', function(){ silence(); ev.currentTime = 0; ev.play().catch(function(){}); es.textContent = M.endNote || 'No music. Students tell a partner, then look.'; }, 'tm-play');
     btn(eb, 'Pause', function(){ if(ev.paused) ev.play().catch(function(){}); else ev.pause(); }, 'tm-fade'); ev.addEventListener('ended', function(){ es.textContent = 'Topic finished.'; });
     window.addEventListener('blur', function(){ setTimeout(function(){
       if(!fr || document.activeElement !== fr) return;
